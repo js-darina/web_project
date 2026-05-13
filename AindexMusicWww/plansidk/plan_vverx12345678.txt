@@ -1,0 +1,17 @@
+music_platform/
+├── run.py              # запуск приложения, Flask CLI
+├── config.py           # класс Config
+├── music.db            # SQLite (после первого запуска)
+└── app/
+    ├── __init__.py     # фабрика create_app, db, login_manager, миграции схемы SQLite
+    ├── models.py       # User, Track, Like, Playlist
+    ├── forms.py        # WTForms
+    ├── routes/
+    │   ├── main.py     # главная, профиль, страница трека, настройки (шаблон)
+    │   ├── auth.py     # регистрация, вход, выход
+    │   └── music.py    # загрузка, стрим, лайки, админка треков
+    ├── templates/      # HTML
+    └── static/
+        ├── css/style.css
+        ├── js/*.js
+        └── uploads/    # audio/, covers/ — создается при загрузке

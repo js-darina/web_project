@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Aindex Music{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/@hotwired/turbo@8.0.13/dist/turbo.es2017-umd.js"></script>
+</head>
+<body>
+<div class="fx-bg fx-bg-1"></div>
+<div class="fx-bg fx-bg-2"></div>
+<div class="fx-grid"></div>
+<div id="fx-oppression-layer" class="fx-oppression-layer" aria-hidden="true">
+    <div class="fx-opp-chroma fx-opp-chroma--r"></div>
+    <div class="fx-opp-chroma fx-opp-chroma--c"></div>
+    <div class="fx-opp-rays"></div>
+    <div class="fx-opp-speed-rays"></div>
+    <div class="fx-opp-smoke"></div>
+    <div class="fx-opp-core"></div>
+    <div class="fx-opp-cross"></div>
+    <div class="fx-opp-scan"></div>
+    <div class="fx-opp-grain"></div>
+</div>
+<div id="fx-monolith-layer" class="fx-monolith-layer" aria-hidden="true">
+    <div class="fx-dream-orbit fx-dream-orbit--a" aria-hidden="true"></div>
+    <div class="fx-dream-orbit fx-dream-orbit--b" aria-hidden="true"></div>
+    <div class="fx-monolith fx-monolith--a"></div>
+    <div class="fx-monolith fx-monolith--b"></div>
+    <div class="fx-monolith fx-monolith--c"></div>
+    <div class="fx-monolith fx-monolith--shard fx-monolith--s1"></div>
+    <div class="fx-monolith fx-monolith--shard fx-monolith--s2"></div>
+    <div class="fx-monolith fx-monolith--shard fx-monolith--s3"></div>
+    <div class="fx-monolith fx-monolith--shard fx-monolith--s4"></div>
+</div>
+<div id="fx-3d-scene" class="fx-3d-scene" aria-hidden="true">
+    <div id="fx-orbs" class="fx-orbs"></div>
+    <div id="fx-rings" class="fx-rings"></div>
+    <div id="fx-cubes" class="fx-cubes"></div>
+    <div id="fx-shards" class="fx-shards"></div>
+    <div id="fx-particles" class="fx-particles"></div>
+    <div id="fx-sparkles" class="fx-sparkles"></div>
+    <div id="fx-radials" class="fx-radials"></div>
+    <div id="fx-ultra-core" class="fx-ultra-core" aria-hidden="true">
+        <div class="ultra-veil"></div>
+        <div class="ultra-beam ultra-beam-a"></div>
+        <div class="ultra-beam ultra-beam-b"></div>
+        <div class="ultra-ring ultra-ring-a"></div>
+        <div class="ultra-ring ultra-ring-b"></div>
+        <div class="ultra-core-glow"></div>
+        <div id="ultra-runes" class="ultra-runes"></div>
+        <div id="ultra-strikes" class="ultra-strikes"></div>
+    </div>
+</div>
+<div id="ultra-cutscene" class="ultra-cutscene" aria-hidden="true"></div>
+<div class="app-stage">
+<nav class="navbar navbar-expand-lg app-navbar">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand" href="{{ url_for('main.index') }}">AindexMusic</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <form class="d-flex ms-auto me-3 navbar-search-form" method="GET" action="{{ url_for('main.index') }}" role="search" data-hints-url="{{ url_for('main.search_hints') }}">
+                <div class="navbar-search-field">
+                    <div class="navbar-search-wrap">
+                        <input class="form-control search-input navbar-search-input" type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="Поиск по трекам" data-i18n-placeholder="nav.search.placeholder" data-i18n-aria="nav.search.placeholder" autocomplete="off" enterkeyhint="search">
+                        <span class="navbar-search-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                        </span>
+                    </div>
+                    <div id="navbar-search-hints" class="navbar-search-hints" role="listbox" hidden data-i18n-aria="nav.search.hintsAria"></div>
+                </div>
+            </form>
+            <div class="fx-toggle-wrap me-3">
+                <label for="fx-mode-toggle" class="fx-toggle-label" data-i18n="nav.fx.label">FX</label>
+                <select id="fx-mode-toggle" class="form-select form-select-sm fx-mode-select" data-i18n-aria="nav.fx.aria" aria-label="Интенсивность эффектов">
+                    <option value="uldm">ULDM</option>
+                    <option value="lite">Light FX</option>
+                    <option value="high">High FX</option>
+                    <option value="ultra">ULTRA FX</option>
+                </select>
+            </div>
+            <ul class="navbar-nav">
+                {% if current_user.is_authenticated %}
+                    {% if current_user.is_admin %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('music.upload_track') }}" data-i18n="nav.publish">Опубликовать</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('music.admin_tracks') }}" data-i18n="nav.admin">Админка</a></li>
+                    {% endif %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('main.index') }}#collections-section" data-i18n="nav.collections">Коллекции</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('main.settings') }}" data-i18n="nav.settings">Настройки</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('main.profile') }}" data-i18n="nav.profile">Профиль</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.logout') }}" data-turbo="false" data-i18n="nav.logout">Выйти</a></li>
+                {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}" data-i18n="nav.login">Вход</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}" data-i18n="nav.register">Регистрация</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+</main>
+</div>
+
+<footer id="aindex-player-footer" class="player-footer" data-turbo-permanent>
+    <div class="player-meta">
+        <a id="player-track-page-link" class="player-track-page-link player-track-page-link--idle" href="#" aria-disabled="true">
+            <img id="player-cover" src="https://placehold.co/64x64/181818/ffffff?text=%E2%99%AB" alt="">
+            <div class="player-track-text">
+                <div id="player-track-title" class="player-track-title" data-i18n="player.idleTitle" data-player-meta="idle">Ничего не играет</div>
+                <div id="player-track-artist" class="player-track-artist" data-i18n="player.idleArtist" data-player-meta="idle">Выберите трек</div>
+            </div>
+        </a>
+    </div>
+    <div class="player-controls">
+        <button id="prev-track" class="btn btn-sm btn-outline-light player-icon-btn" data-i18n-aria="player.prev" aria-label="Предыдущий трек">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM18.5 6.2a1 1 0 0 1 1.5.87v9.86a1 1 0 0 1-1.5.86L11 12.93a1 1 0 0 1 0-1.72zM10.5 6.2a1 1 0 0 1 1.5.87v9.86a1 1 0 0 1-1.5.86L3 12.93a1 1 0 0 1 0-1.72z"/></svg>
+        </button>
+        <button id="toggle-play" class="btn btn-sm btn-warning player-icon-btn player-main-btn" data-i18n-aria="player.playPause" aria-label="Пуск/пауза">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2a1 1 0 0 1 1.52-.85l10.33 6.8a1 1 0 0 1 0 1.7l-10.33 6.8A1 1 0 0 1 8 18.8z"/></svg>
+        </button>
+        <button id="next-track" class="btn btn-sm btn-outline-light player-icon-btn" data-i18n-aria="player.next" aria-label="Следующий трек">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5h-2v14h2zM5.5 6.2A1 1 0 0 0 4 7.07v9.86a1 1 0 0 0 1.5.86l7.5-4.86a1 1 0 0 0 0-1.72zm8 0a1 1 0 0 0-1.5.87v9.86a1 1 0 0 0 1.5.86l7.5-4.86a1 1 0 0 0 0-1.72z"/></svg>
+        </button>
+        <button id="repeat-track" class="btn btn-sm btn-outline-light player-icon-btn" data-i18n-aria="player.repeat" data-i18n-title="player.repeat" aria-label="Повтор трека" title="Повтор трека">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h9.6l-1.8-1.8a1 1 0 1 1 1.4-1.4l3.5 3.5a1 1 0 0 1 0 1.4l-3.5 3.5a1 1 0 0 1-1.4-1.4L16.6 9H7a3 3 0 0 0 0 6h1a1 1 0 1 1 0 2H7A5 5 0 1 1 7 7zm10 0h0zM16 17H6.4l1.8 1.8a1 1 0 0 1-1.4 1.4l-3.5-3.5a1 1 0 0 1 0-1.4l3.5-3.5a1 1 0 0 1 1.4 1.4L6.4 15H16a3 3 0 1 0 0-6h-1a1 1 0 1 1 0-2h1a5 5 0 1 1 0 10z"/></svg>
+        </button>
+    </div>
+    <div class="player-progress-wrap">
+        <span id="current-time">00:00</span>
+        <input id="progress-bar" type="range" min="0" max="100" value="0">
+        <span id="duration-time">00:00</span>
+    </div>
+    <div class="player-volume-wrap">
+        <button id="volume-toggle" class="btn btn-sm btn-outline-light player-icon-btn" type="button" data-i18n-aria="player.mute" aria-label="Включить/выключить звук">
+            <svg id="volume-icon-high" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5a1 1 0 0 1 1.7-.7 9.4 9.4 0 0 1 0 14.4 1 1 0 1 1-1.4-1.4 7.4 7.4 0 0 0 0-11.6 1 1 0 0 1-.3-.7zm-4-2.2a1 1 0 0 1 1.7.7v16a1 1 0 0 1-1.7.7L6.9 17H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2.9zm8.6 4.1a1 1 0 0 1 1.4 0 6.6 6.6 0 0 1 0 9.2 1 1 0 0 1-1.4-1.4 4.6 4.6 0 0 0 0-6.4 1 1 0 0 1 0-1.4z"/></svg>
+            <svg id="volume-icon-low" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M10.5 3.3a1 1 0 0 1 1.7.7v16a1 1 0 0 1-1.7.7L6.9 17H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2.9zm7 4.1a1 1 0 0 1 1.4 0 6.6 6.6 0 0 1 0 9.2 1 1 0 0 1-1.4-1.4 4.6 4.6 0 0 0 0-6.4 1 1 0 0 1 0-1.4z"/></svg>
+            <svg id="volume-icon-mute" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M10.5 3.3a1 1 0 0 1 1.7.7v16a1 1 0 0 1-1.7.7L6.9 17H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2.9zm7.8 4.5 1.4 1.4-2.8 2.8 2.8 2.8-1.4 1.4-2.8-2.8-2.8 2.8-1.4-1.4 2.8-2.8-2.8-2.8 1.4-1.4 2.8 2.8z"/></svg>
+        </button>
+        <input id="volume-slider" type="range" min="0" max="1" step="0.01" value="0.7">
+    </div>
+    <audio id="global-audio-player" preload="metadata"></audio>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+<script>
+    document.addEventListener("turbo:load", function () {
+        if (window.aindexI18n && typeof window.aindexI18n.applyLang === "function") {
+            window.aindexI18n.applyLang(window.aindexI18n.getLang());
+        }
+    });
+</script>
+<script src="{{ url_for('static', filename='js/nav-search-hints.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app-settings.js') }}"></script>
+<script src="{{ url_for('static', filename='js/oppression-ui-glitch.js') }}"></script>
+<script src="{{ url_for('static', filename='js/player.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ui-effects.js') }}"></script>
+<script src="{{ url_for('static', filename='js/bg-effects.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dreamcore-monoliths.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ultra-effects.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

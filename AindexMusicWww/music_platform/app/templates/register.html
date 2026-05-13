@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Регистрация | Aindex Music{% endblock %}
+{% block content %}
+<div class="auth-container">
+    <div class="mb-3">
+        {% set back_href = url_for('main.index') %}
+        {% include '_app_back_link.html' %}
+    </div>
+    <h2 class="mb-3">Создание аккаунта</h2>
+    <form method="POST" class="auth-form mt-3">
+        {{ form.hidden_tag() }}
+        <div class="mb-3">{{ form.username.label(class="form-label") }}{{ form.username(class="form-control") }}</div>
+        <div class="mb-3">{{ form.email.label(class="form-label") }}{{ form.email(class="form-control") }}</div>
+        <div class="mb-3">{{ form.password.label(class="form-label") }}{{ form.password(class="form-control") }}</div>
+        <div class="mb-3">{{ form.confirm_password.label(class="form-label") }}{{ form.confirm_password(class="form-control") }}</div>
+        {{ form.submit(class="btn btn-warning w-100") }}
+    </form>
+</div>
+{% endblock %}

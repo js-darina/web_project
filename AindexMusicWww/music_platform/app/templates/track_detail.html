@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}{{ track.title }} — {{ track.artist }} | Aindex Music{% endblock %}
+{% block content %}
+{% set audio_name = track.filename.split('/', 1)[1] if '/' in track.filename else track.filename %}
+{% set cover_name = track.cover_filename.split('/', 1)[1] if track.cover_filename and '/' in track.cover_filename else track.cover_filename %}
+{% set back_href = url_for('main.index') %}
+{% set back_link_class = 'app-back-link--fixed' %}
+{% include '_app_back_link.html' %}
+<section class="hero-panel mb-4 track-stage track-page-root" data-track-id="{{ track.id }}">
+    <button id="open-sound-settings" class="track-sound-settings-btn" type="button" aria-label="Открыть настройки звука">⋮</button>
+    <div class="track-stage-particles" aria-hidden="true">
+        {% for i in range(34) %}
+        <span
+            class="track-stage-particle"
+            style="--p-x: {{ (i * 19 + 7) % 100 }}; --p-y: {{ (i * 31 + 11) % 96 }}; --p-size: {{ 1 + (i % 3) }}; --p-dur: {{ 6 + (i % 7) }}s; --p-delay: -{{ (i % 9) * 0.7 }}; --p-dx: {{ -14 + (i % 8) * 4 }}; --p-dy: {{ -10 - (i % 7) * 4 }};"
+        ></span>
+        {% endfor %}
+    </div>
+    <div class="track-orbit-reactor" aria-hidden="true">
+        <div class="track-orbit-ring ring-a"></div>
+        <div class="track-orbit-ring ring-b"></div>
+        <div class="track-orbit-core"></div>
+        <div class="track-orbit-bars">
+            {% for i in range(64) %}
+            <span class="track-orbit-bar" style="--angle: {{ (i * 360 / 64) }}deg;"></span>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="d-flex flex-column flex-lg-row gap-4 align-items-start w-100 track-stage-content">
+        <img
+            src="{% if track.cover_filename %}{{ url_for('music.stream_cover', filename=cover_name) }}{% else %}https://placehold.co/520x520/202020/ffffff?text={{ track.artist|urlencode }}{% endif %}"
+            alt="cover"
+            class="track-detail-cover"
+        >
+        <div class="track-detail-main">
+            <p class="text-secondary mb-2">Страница трека</p>
+            <h1 class="mb-1">{{ track.title }}</h1>
+            <p class="text-secondary mb-3">{{ track.artist }}{% if track.album %} · {{ track.album }}{% endif %}</p>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="badge text-bg-dark">❤ <span data-likes-count-for="{{ track.id }}">{{ track.likes_count }}</span></span>
+                <span class="badge text-bg-dark"><span data-listens-for="{{ track.id }}">{{ track.listens }} прослушиваний</span></span>
+                <span class="badge text-bg-dark">Год: {{ track.release_year or 'Не указан' }}</span>
+            </div>
+            <div class="genre-chips mb-3">
+                {% if track.genre %}
+                    {% for genre_item in track.genre.split(',') %}
+                    {% set genre_name = genre_item.strip() %}
+                    {% if genre_name %}
+                    <a class="genre-chip" href="{{ url_for('main.index', genre=genre_name) }}">{{ genre_name }}</a>
+                    {% endif %}
+                    {% endfor %}
+                {% else %}
+                <span class="genre-chip muted">Без жанра</span>
+                {% endif %}
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button
+                    class="btn btn-warning play-track-btn track-page-play-btn"
+                    data-track-id="{{ track.id }}"
+                    data-title="{{ track.title }}"
+                    data-artist="{{ track.artist }}"
+                    data-stream-url="{{ url_for('music.stream_audio', filename=audio_name) }}"
+                    data-cover-url="{% if track.cover_filename %}{{ url_for('music.stream_cover', filename=cover_name) }}{% else %}https://placehold.co/64x64/181818/ffffff?text=%E2%99%AB{% endif %}"
+                >
+                    <span class="track-play-label">Слушать</span>
+                </button>
+                {% if current_user.is_authenticated %}
+                <div class="dropup track-playlist-drop">
+                    <button class="btn btn-outline-light track-add-playlist-btn" type="button" data-bs-toggle="dropdown" data-bs-display="static" data-track-id="{{ track.id }}" data-i18n-aria="playlist.addAria" aria-expanded="false" data-i18n-title="playlist.addTitle" title="В плейлист">+</button>
+                    <ul class="dropdown-menu playlist-dropdown-menu" data-playlist-menu-for="{{ track.id }}">
+                        <li class="playlist-dropdown-hint"><span data-i18n="playlist.loading">Загрузка плейлистов…</span></li>
+                    </ul>
+                </div>
+                <a class="btn btn-outline-info" href="{{ url_for('music.download_audio', track_id=track.id) }}" data-turbo="false">Скачать</a>
+                <button class="btn like-btn {% if liked %}btn-danger{% else %}btn-outline-danger{% endif %}" data-track-id="{{ track.id }}" data-liked="{{ 'true' if liked else 'false' }}">
+                    <span class="like-btn-icon" aria-hidden="true">
+                        <svg class="like-icon-on" viewBox="0 0 24 24" {% if liked %}hidden{% endif %}><path fill="currentColor" d="M12 21.35 10.55 20C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09A6.02 6.02 0 0 1 16.5 3C19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.5z"/></svg>
+                        <svg class="like-icon-off" viewBox="0 0 24 24" {% if not liked %}hidden{% endif %}><path fill="currentColor" d="M16.5 3a6 6 0 0 0-4.5 2.09A6.02 6.02 0 0 0 7.5 3 5.5 5.5 0 0 0 2 8.5c0 3.78 3.4 6.86 8.55 11.5L12 21.35 13.46 20l.38-.35-1.43-1.44-.41.38-.4-.37C6.86 13.98 4 11.39 4 8.5A3.5 3.5 0 0 1 7.5 5c1.3 0 2.54.67 3.21 1.74l1.29 2.07 1.29-2.07A3.8 3.8 0 0 1 16.5 5 3.5 3.5 0 0 1 20 8.5c0 2.73-2.55 5.2-6.79 8.97l1.42 1.42C19.33 14.67 22 12.02 22 8.5A5.5 5.5 0 0 0 16.5 3z"/><path fill="currentColor" d="m4.27 3 16 16-1.41 1.41-16-16z"/></svg>
+                    </span>
+                    <span class="like-btn-text">{% if liked %}Дизлайк{% else %}Лайк{% endif %}</span>
+                </button>
+                {% else %}
+                <a class="btn btn-outline-light" href="{{ url_for('auth.login', next=url_for('main.track_page', track_id=track.id)) }}">Войти, чтобы лайкнуть</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+{% include '_sound_settings_modal.html' %}
+
+<section class="profile-card mb-4 track-frequency-wrap">
+    <h6 class="mb-2">Frequency Visualizer</h6>
+    <div class="track-oscilloscope-panel mb-3">
+        <canvas id="track-wide-oscilloscope" class="track-wide-oscilloscope" width="1400" height="220" aria-hidden="true"></canvas>
+    </div>
+    <div class="track-frequency-strip" aria-hidden="true">
+        {% for i in range(56) %}
+        <span class="track-frequency-bar"></span>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="profile-card mb-4">
+    <h5 class="mb-3">Похожие треки</h5>
+    <div class="track-grid">
+        {% for related in related_tracks %}
+        {% set related_audio = related.filename.split('/', 1)[1] if '/' in related.filename else related.filename %}
+        {% set related_cover = related.cover_filename.split('/', 1)[1] if related.cover_filename and '/' in related.cover_filename else related.cover_filename %}
+        <article class="track-card">
+            <div class="track-cover-wrap">
+                <img src="{% if related.cover_filename %}{{ url_for('music.stream_cover', filename=related_cover) }}{% else %}https://placehold.co/300x300/202020/ffffff?text={{ related.artist|urlencode }}{% endif %}" alt="cover" class="track-cover">
+                <button class="btn btn-warning play-track-btn" data-track-id="{{ related.id }}" data-title="{{ related.title }}" data-artist="{{ related.artist }}" data-stream-url="{{ url_for('music.stream_audio', filename=related_audio) }}" data-cover-url="{% if related.cover_filename %}{{ url_for('music.stream_cover', filename=related_cover) }}{% else %}https://placehold.co/64x64/181818/ffffff?text=%E2%99%AB{% endif %}">Слушать</button>
+            </div>
+            <div class="track-info">
+                <h3><a class="text-reset text-decoration-none" href="{{ url_for('main.track_page', track_id=related.id) }}">{{ related.title }}</a></h3>
+                <p>{{ related.artist }}</p>
+                <div class="track-card-reveal">
+                    <p class="text-secondary small mb-0" data-listens-for="{{ related.id }}">{{ related.listens }} прослушиваний</p>
+                </div>
+            </div>
+        </article>
+        {% else %}
+        <p class="text-secondary mb-0">Пока нет похожих треков.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/playlists-ui.js') }}"></script>
+<script src="{{ url_for('static', filename='js/track-page-player-sync.js') }}"></script>
+{% endblock %}

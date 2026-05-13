@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+{% block title %}Главная | Aindex Music{% endblock %}
+{% block content %}
+<section class="my-wave-panel mb-4">
+    <div class="my-wave-glow"></div>
+    <div class="ultra-wave-reactor" aria-hidden="true">
+        <div class="ultra-wave-mesh"></div>
+        <div class="ultra-wave-bars"></div>
+        <div class="ultra-wave-ring ring-1"></div>
+        <div class="ultra-wave-ring ring-2"></div>
+        <div class="ultra-wave-ring ring-3"></div>
+        <div class="ultra-wave-core"></div>
+        <div class="ultra-wave-shockwaves"></div>
+        <div class="ultra-wave-sparks"></div>
+        <div class="ultra-wave-particles"></div>
+    </div>
+    <div class="my-wave-content">
+        <h2 data-i18n="wave.title">Моя волна</h2>
+        <p id="wave-track-label" data-i18n="wave.subtitle">Запусти персональный случайный трек из базы.</p>
+        <button id="wave-play-button" class="wave-play-btn" type="button" data-i18n-aria="wave.playAria" aria-label="Запустить мою волну">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2a1 1 0 0 1 1.52-.85l10.33 6.8a1 1 0 0 1 0 1.7l-10.33 6.8A1 1 0 0 1 8 18.8z"/></svg>
+        </button>
+    </div>
+</section>
+
+<section class="hero-panel mb-4">
+    <div>
+        <h1 class="mb-1" data-i18n="index.hero.title">Музыкальная лента</h1>
+        <p class="text-secondary mb-2" data-i18n="index.hero.subtitle">Слушай, лайкай, скачивай и управляй своей медиатекой.</p>
+        <div class="d-flex flex-wrap gap-2 mb-2">
+            {% if current_user.is_authenticated and current_user.is_admin %}
+            <a class="btn btn-warning btn-sm" href="{{ url_for('music.upload_track') }}" data-i18n="index.hero.publish">Опубликовать трек</a>
+            <a class="btn btn-outline-light btn-sm" href="{{ url_for('music.admin_tracks') }}" data-i18n="index.hero.admin">Открыть админку</a>
+            {% elif current_user.is_authenticated %}
+            <a class="btn btn-outline-light btn-sm" href="{{ url_for('main.profile') }}" data-i18n="index.hero.profile">Открыть профиль</a>
+            <span class="badge rounded-pill text-bg-secondary align-self-center" data-i18n="index.hero.adminOnlyBadge">Публикация доступна администратору</span>
+            {% else %}
+            <a class="btn btn-warning btn-sm" href="{{ url_for('auth.login') }}" data-i18n="index.hero.login">Войти в аккаунт</a>
+            <a class="btn btn-outline-light btn-sm" href="{{ url_for('auth.register') }}" data-i18n="index.hero.register">Зарегистрироваться</a>
+            {% endif %}
+        </div>
+        <div class="quick-pills">
+            <a class="pill-link {% if section == 'all' %}active{% endif %}" href="{{ url_for('main.index', section='all', sort=sort_by, artist=artist_filter, genre=genre_filter, year=year_filter, q=query) }}" data-i18n="index.pill.all">Вся лента</a>
+            <a class="pill-link {% if section == 'top' %}active{% endif %}" href="{{ url_for('main.index', section='top', sort=sort_by, artist=artist_filter, genre=genre_filter, year=year_filter, q=query) }}" data-i18n="index.pill.top">Топ по прослушиваниям</a>
+            {% if current_user.is_authenticated %}
+            <a class="pill-link {% if section == 'liked' %}active{% endif %}" href="{{ url_for('main.index', section='liked', sort=sort_by, artist=artist_filter, genre=genre_filter, year=year_filter, q=query) }}" data-i18n="index.pill.liked">Мои лайки</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="hero-stats">
+        <div><strong data-count-up="{{ total_tracks }}">{{ total_tracks }}</strong><span data-i18n="index.stats.tracks">треков в каталоге</span></div>
+        <div><strong data-count-up="{{ top_tracks|length }}">{{ top_tracks|length }}</strong><span data-i18n="index.stats.top">в топ-подборке</span></div>
+    </div>
+</section>
+
+<section class="discovery-strip mb-4">
+    <div class="discovery-chip"><span class="chip-dot"></span> <span data-i18n="index.chip1">Легкий motion UI</span></div>
+    <div class="discovery-chip"><span class="chip-dot"></span> <span data-i18n="index.chip2">Эффекты живого интерфейса</span></div>
+    <div class="discovery-chip"><span class="chip-dot"></span> <span data-i18n="index.chip3">Быстрый доступ к фильтрам</span></div>
+</section>
+
+<section id="collections-section" class="collections-panel profile-card mb-4">
+    <div class="section-head">
+        <h4 class="mb-0" data-i18n="playlist.collectionsTitle">Мои коллекции</h4>
+    </div>
+    {% if current_user.is_authenticated %}
+    <form id="create-playlist-form" class="create-playlist-inline row g-2 align-items-end mb-3 mt-3">
+        <div class="col-md-8">
+            <label class="form-label small mb-1" data-i18n="playlist.newNameLabel">Новый плейлист</label>
+            <input type="text" class="form-control" name="name" maxlength="140" data-i18n-placeholder="playlist.newNamePh" placeholder="Название" required autocomplete="off">
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-warning w-100" data-i18n="playlist.create">Создать</button>
+        </div>
+    </form>
+    <p id="create-playlist-status" class="small text-secondary mb-2 d-none" role="status"></p>
+    <div class="playlist-tiles">
+        <button type="button" class="playlist-tile playlist-tile--new" id="playlist-tile-new" data-i18n-title="playlist.focusFormTitle" title="Сфокусировать поле названия">
+            <span class="playlist-tile-plus" aria-hidden="true">+</span>
+            <span class="playlist-tile-name" data-i18n="playlist.newTile">Новый</span>
+        </button>
+        {% for pl in user_playlists %}
+        {% set pl_cover = pl.cover_filename.split('/', 1)[1] if pl.cover_filename and '/' in pl.cover_filename else pl.cover_filename %}
+        <a class="playlist-tile" href="{{ url_for('main.playlist_page', playlist_id=pl.id) }}">
+            {% if pl.cover_filename %}
+            <img src="{{ url_for('music.stream_cover', filename=pl_cover) }}" alt="" class="playlist-tile-img">
+            {% else %}
+            <div class="playlist-tile-placeholder" aria-hidden="true">♪</div>
+            {% endif %}
+            <span class="playlist-tile-name">{{ pl.name }}</span>
+            <small class="playlist-tile-meta">{{ pl.track_count() }} <span data-i18n="playlist.tracksShort">тр.</span></small>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-secondary mb-0 mt-2" data-i18n="playlist.loginHint">Войди в аккаунт, чтобы создавать плейлисты и добавлять в них треки.</p>
+    <a class="btn btn-warning btn-sm mt-2" href="{{ url_for('auth.login', next=url_for('main.index')) }}#collections-section" data-i18n="playlist.loginCta">Войти</a>
+    {% endif %}
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-9">
+        <section class="filter-panel mb-4">
+            <div class="section-head">
+                <h4 data-i18n="index.filters.title">Настройка фильтров</h4>
+                <p data-i18n="index.filters.lead">Настрой ленту под настроение</p>
+            </div>
+            <form method="GET" class="row g-2">
+                <input type="hidden" name="section" value="{{ section }}">
+                <div class="col-md-3">
+                    <label class="form-label" data-i18n="index.filter.artist">Исполнитель</label>
+                    <select class="form-select" name="artist">
+                        <option value="" data-i18n-key="index.filter.allArtists">Все исполнители</option>
+                        {% for artist in available_artists %}
+                        <option value="{{ artist }}" {% if artist_filter == artist %}selected{% endif %}>{{ artist }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" data-i18n="index.filter.genre">Жанр</label>
+                    <select class="form-select" name="genre">
+                        <option value="" data-i18n-key="index.filter.allGenres">Все жанры</option>
+                        {% for group_name, genres in available_genre_groups %}
+                        <optgroup label="{{ group_name }}">
+                            {% for genre in genres %}
+                            <option value="{{ genre }}" {% if genre_filter == genre %}selected{% endif %}>{{ genre }}</option>
+                            {% endfor %}
+                        </optgroup>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" data-i18n="index.filter.year">Год</label>
+                    <select class="form-select" name="year">
+                        <option value="" data-i18n-key="index.filter.allYears">Все годы</option>
+                        {% for year in available_years %}
+                        <option value="{{ year }}" {% if year_filter == year|string %}selected{% endif %}>{{ year }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" data-i18n="index.filter.sort">Сортировка</label>
+                    <select class="form-select" name="sort">
+                        <option value="new" {% if sort_by == 'new' %}selected{% endif %} data-i18n-key="sort.new">Сначала новые</option>
+                        <option value="popular" {% if sort_by == 'popular' %}selected{% endif %} data-i18n-key="sort.popular">По прослушиваниям</option>
+                        <option value="likes" {% if sort_by == 'likes' %}selected{% endif %} data-i18n-key="sort.likes">По лайкам</option>
+                        <option value="title" {% if sort_by == 'title' %}selected{% endif %} data-i18n-key="sort.title">По названию</option>
+                    </select>
+                </div>
+                <div class="col-12 d-flex gap-2">
+                    <button class="btn btn-warning" type="submit" data-i18n="index.apply">Применить</button>
+                    <a class="btn btn-outline-light" href="{{ url_for('main.index') }}" data-i18n="index.reset">Сбросить</a>
+                </div>
+            </form>
+        </section>
+
+        {% if tracks %}
+        <div class="track-grid">
+            {% for track in tracks %}
+            {% set audio_name = track.filename.split('/', 1)[1] if '/' in track.filename else track.filename %}
+            {% set cover_name = track.cover_filename.split('/', 1)[1] if track.cover_filename and '/' in track.cover_filename else track.cover_filename %}
+            <article class="track-card">
+                <div class="track-cover-wrap">
+                    <img src="{% if track.cover_filename %}{{ url_for('music.stream_cover', filename=cover_name) }}{% else %}https://placehold.co/300x300/202020/ffffff?text={{ track.artist|urlencode }}{% endif %}" alt="cover" class="track-cover">
+                    <button class="btn btn-warning play-track-btn" data-track-id="{{ track.id }}" data-title="{{ track.title }}" data-artist="{{ track.artist }}" data-stream-url="{{ url_for('music.stream_audio', filename=audio_name) }}" data-cover-url="{% if track.cover_filename %}{{ url_for('music.stream_cover', filename=cover_name) }}{% else %}https://placehold.co/64x64/181818/ffffff?text=%E2%99%AB{% endif %}"><span class="track-play-label" data-i18n="track.listen">Слушать</span></button>
+                </div>
+                <div class="track-info">
+                    <h3><a class="text-reset text-decoration-none" href="{{ url_for('main.track_page', track_id=track.id) }}">{{ track.title }}</a></h3>
+                    <p>{{ track.artist }}{% if track.album %} · {{ track.album }}{% endif %}</p>
+                    <div class="track-card-reveal">
+                        <div class="track-meta">
+                            <div class="genre-chips">
+                                {% if track.genre %}
+                                    {% for genre_item in track.genre.split(',') %}
+                                    {% set genre_name = genre_item.strip() %}
+                                    {% if genre_name %}
+                                    <a class="genre-chip" href="{{ url_for('main.index', section=section, sort=sort_by, artist=artist_filter, genre=genre_name, year=year_filter, q=query) }}">{{ genre_name }}</a>
+                                    {% endif %}
+                                    {% endfor %}
+                                {% else %}
+                                <span class="genre-chip muted" data-i18n="track.noGenre">Без жанра</span>
+                                {% endif %}
+                            </div>
+                            <small><span data-likes-count-for="{{ track.id }}">{{ track.likes_count }}</span> ❤</small>
+                        </div>
+                        <p class="text-secondary small mb-0 mt-2"><span data-i18n="track.year">Год:</span> {% if track.release_year %}{{ track.release_year }}{% else %}<span data-i18n="track.yearUnknown">Не указан</span>{% endif %}</p>
+                        <p class="text-secondary small mb-0" data-listens-for="{{ track.id }}" data-listen-count="{{ track.listens }}">{{ track.listens }} прослушиваний</p>
+                        {% if current_user.is_authenticated %}
+                        <div class="d-flex gap-2 mt-2 flex-wrap align-items-center track-card-actions">
+                            <div class="dropup track-playlist-drop">
+                                <button class="btn btn-sm btn-outline-light track-add-playlist-btn" type="button" data-bs-toggle="dropdown" data-bs-display="static" data-track-id="{{ track.id }}" data-i18n-aria="playlist.addAria" aria-expanded="false" data-i18n-title="playlist.addTitle" title="В плейлист">+</button>
+                                <ul class="dropdown-menu playlist-dropdown-menu" data-playlist-menu-for="{{ track.id }}">
+                                    <li class="playlist-dropdown-hint"><span data-i18n="playlist.loading">Загрузка плейлистов…</span></li>
+                                </ul>
+                            </div>
+                            <a class="btn btn-sm btn-outline-info" href="{{ url_for('music.download_audio', track_id=track.id) }}" data-turbo="false" data-i18n="track.download">Скачать</a>
+                            <button class="btn btn-sm like-btn {% if track.id in liked_ids %}btn-danger{% else %}btn-outline-danger{% endif %}" data-track-id="{{ track.id }}" data-liked="{{ 'true' if track.id in liked_ids else 'false' }}">
+                                <span class="like-btn-icon" aria-hidden="true">
+                                    <svg class="like-icon-on" viewBox="0 0 24 24" {% if track.id in liked_ids %}hidden{% endif %}><path fill="currentColor" d="M12 21.35 10.55 20C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09A6.02 6.02 0 0 1 16.5 3C19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.5z"/></svg>
+                                    <svg class="like-icon-off" viewBox="0 0 24 24" {% if track.id not in liked_ids %}hidden{% endif %}><path fill="currentColor" d="M16.5 3a6 6 0 0 0-4.5 2.09A6.02 6.02 0 0 0 7.5 3 5.5 5.5 0 0 0 2 8.5c0 3.78 3.4 6.86 8.55 11.5L12 21.35 13.46 20l.38-.35-1.43-1.44-.41.38-.4-.37C6.86 13.98 4 11.39 4 8.5A3.5 3.5 0 0 1 7.5 5c1.3 0 2.54.67 3.21 1.74l1.29 2.07 1.29-2.07A3.8 3.8 0 0 1 16.5 5 3.5 3.5 0 0 1 20 8.5c0 2.73-2.55 5.2-6.79 8.97l1.42 1.42C19.33 14.67 22 12.02 22 8.5A5.5 5.5 0 0 0 16.5 3z"/><path fill="currentColor" d="m4.27 3 16 16-1.41 1.41-16-16z"/></svg>
+                                </span>
+                                <span class="like-btn-text">{% if track.id in liked_ids %}Дизлайк{% else %}Лайк{% endif %}</span>
+                            </button>
+                            <a class="track-window-link" href="{{ url_for('main.track_page', track_id=track.id) }}" data-i18n="track.window">Окно трека</a>
+                        </div>
+                        {% else %}
+                        <div class="d-flex gap-2 mt-2 flex-wrap align-items-center track-card-actions">
+                            <a class="btn btn-sm btn-outline-info" href="{{ url_for('auth.login', next=url_for('main.index')) }}" data-i18n="track.loginToDownload">Войти, чтобы скачать</a>
+                            <a class="track-window-link" href="{{ url_for('main.track_page', track_id=track.id) }}" data-i18n="track.window">Окно трека</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% elif total_tracks > 0 and query %}
+        <div class="empty-state">
+            <h4 data-i18n="index.searchEmpty.title">Ничего не нашли</h4>
+            <p class="mb-2">
+                <span data-i18n="index.searchEmpty.leadBefore">По запросу</span>
+                <strong class="mx-1">«{{ query }}»</strong>
+                <span data-i18n="index.searchEmpty.leadAfter">совпадений нет. Попробуй латиницу, другое написание или сбрось поиск.</span>
+            </p>
+            <a class="btn btn-outline-light btn-sm" href="{{ url_for('main.index', section=section, sort=sort_by, artist=artist_filter, genre=genre_filter, year=year_filter) }}" data-i18n="index.searchEmpty.clear">Сбросить поиск</a>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <h4 data-i18n="index.empty.title">Пока треков нет</h4>
+            <p data-i18n="index.empty.lead">Сейчас каталог пуст. Ниже быстрый старт, чтобы приложение сразу заработало.</p>
+            <ol class="mb-3">
+                <li data-i18n="index.empty.step1">Войди в аккаунт.</li>
+                <li data-i18n-html="index.empty.step2">Если ты админ — добавь MP3 через кнопку <strong>Опубликовать трек</strong>.</li>
+                <li data-i18n="index.empty.step3">После добавления появятся карточки: можно слушать, лайкать, фильтровать и скачивать.</li>
+            </ol>
+            {% if current_user.is_authenticated and current_user.is_admin %}
+            <a class="btn btn-warning" href="{{ url_for('music.upload_track') }}" data-i18n="index.empty.publishFirst">Опубликовать первый трек</a>
+            {% elif current_user.is_authenticated %}
+            <p class="mb-0 text-secondary" data-i18n="index.empty.roleUser">Текущая роль: пользователь. Для загрузки нужен доступ администратора.</p>
+            {% else %}
+            <a class="btn btn-warning" href="{{ url_for('auth.login') }}" data-i18n="index.empty.loginStart">Войти и начать</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-3">
+        <section class="profile-card mb-3 side-panel">
+            <h5 class="mb-3" data-i18n="index.side.top">Топ треков</h5>
+            <div id="sidebar-now-playing" class="sidebar-now-playing" hidden>
+                <div class="now-playing-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                <div>
+                    <small>Сейчас играет</small>
+                    <div id="sidebar-now-playing-title" class="sidebar-now-playing-title"></div>
+                </div>
+            </div>
+            {% for track in top_tracks %}
+            <div class="mini-track-row">{{ loop.index }}. {{ track.title }} <span>{{ track.listens }}</span></div>
+            {% else %}
+            <p class="text-secondary mb-0" data-i18n="index.side.topEmpty">Пока нет прослушиваний.</p>
+            {% endfor %}
+        </section>
+
+        <section class="profile-card mb-3 side-panel">
+            <h5 class="mb-3" data-i18n="index.side.recent">Недавно добавленные</h5>
+            {% for track in recent_tracks %}
+            <div class="mini-track-row">{{ track.title }} <span>{{ track.artist }}</span></div>
+            {% else %}
+            <p class="text-secondary mb-0" data-i18n="index.side.recentEmpty">Треков пока нет.</p>
+            {% endfor %}
+        </section>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/index-enhancements.js') }}"></script>
+<script src="{{ url_for('static', filename='js/playlists-ui.js') }}"></script>
+{% endblock %}

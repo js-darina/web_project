@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Настройки | Aindex Music{% endblock %}
+{% block content %}
+<section class="profile-card settings-panel">
+    <header class="settings-page-head">
+        {% set back_href = url_for('main.index') %}
+        {% include '_app_back_link.html' %}
+        <div class="settings-page-head-main">
+            <h3 class="mb-2" data-i18n="settings.title">Настройки</h3>
+            <p class="text-secondary mb-4" data-i18n="settings.lead">Персональные настройки интерфейса и плеера.</p>
+        </div>
+    </header>
+
+    <div class="settings-grid">
+        <label class="settings-item">
+            <span data-i18n="settings.compact">Компактный интерфейс</span>
+            <input id="setting-compact-ui" type="checkbox">
+        </label>
+
+        <label class="settings-item">
+            <span data-i18n="settings.reducedMotion">Снизить анимации</span>
+            <input id="setting-reduced-motion" type="checkbox">
+        </label>
+
+        <label class="settings-item">
+            <span data-i18n="settings.trackOrbit">Показывать круговой визуализатор трека</span>
+            <input id="setting-track-orbit" type="checkbox" checked>
+        </label>
+
+        <label class="settings-item">
+            <span data-i18n="settings.trackStrip">Показывать полосовой визуализатор</span>
+            <input id="setting-track-strip" type="checkbox" checked>
+        </label>
+
+        <label class="settings-item">
+            <span data-i18n="settings.trackOscilloscope">Широкая осциллограмма на странице трека</span>
+            <input id="setting-track-oscilloscope" type="checkbox">
+        </label>
+
+        <label class="settings-item">
+            <span data-i18n="settings.trackToasts">Уведомления о смене трека</span>
+            <input id="setting-track-toasts" type="checkbox" checked>
+        </label>
+
+        <label class="settings-item">
+            <span data-i18n="settings.smoothFx">Плавные FX-переходы</span>
+            <input id="setting-smooth-fx" type="checkbox" checked>
+        </label>
+    </div>
+
+    <div class="mt-4">
+        <label for="setting-default-volume" class="form-label" data-i18n="settings.defaultVolume">Громкость по умолчанию</label>
+        <input id="setting-default-volume" type="range" min="0" max="1" step="0.01" value="0.7" class="form-range">
+        <small id="setting-volume-label" class="text-secondary">70%</small>
+    </div>
+
+    <div class="mt-4">
+        <label for="setting-panel-opacity" class="form-label" data-i18n="settings.panelOpacity">Прозрачность панелей</label>
+        <input id="setting-panel-opacity" type="range" min="0.4" max="0.96" step="0.01" value="0.82" class="form-range">
+        <small id="setting-panel-opacity-label" class="text-secondary">82%</small>
+    </div>
+
+    <div class="mt-4">
+        <label for="setting-accent-theme" class="form-label" data-i18n="settings.accentPreset">Цветовой акцент (пресеты)</label>
+        <select id="setting-accent-theme" class="form-select" aria-describedby="accent-theme-hint">
+            <option value="yandex-wave">Яндекс Music Wave</option>
+            <option value="illusionary">Illusionary · Иллюзионер</option>
+            <option value="oppression">Oppression · Опрессия</option>
+            <option value="custom">Свой цвет (Custom)</option>
+        </select>
+        <small id="accent-theme-hint" class="text-secondary d-block mt-2" data-i18n="settings.accentHint">У каждого пресета свой оттенок и характер интерфейса. Свободная палитра — только в «Свой цвет».</small>
+    </div>
+
+    <section class="settings-experimental mt-4" aria-label="Экспериментальные настройки">
+        <h4 class="settings-experimental-title mb-2" data-i18n="settings.experimentalTitle">Test / Experimental</h4>
+        <p class="text-secondary small mb-3 settings-experimental-lead" data-i18n="settings.experimentalLead">Свободный выбор HEX через палитру: активен только когда в списке выше выбрано «Свой цвет (Custom)». Обновление в реальном времени.</p>
+        <div class="settings-grid mb-3">
+            <label class="settings-item">
+                <span>Динамический фон (частицы под музыку)</span>
+                <input id="setting-dynamic-particles" type="checkbox" checked>
+            </label>
+            <label class="settings-item">
+                <span>Адаптивная палитра (цвет под обложку)</span>
+                <input id="setting-adaptive-palette" type="checkbox" checked>
+            </label>
+        </div>
+        <div class="d-flex flex-wrap align-items-end gap-3 settings-experimental-row">
+            <div>
+                <label for="setting-custom-accent-color" class="form-label mb-1" data-i18n="settings.customAccent">Пользовательский акцент</label>
+                <input id="setting-custom-accent-color" type="color" class="form-control form-control-color" value="#2ea6ff" data-i18n-title="settings.colorPickerTitle" title="Выбрать цвет">
+            </div>
+            <p class="text-secondary small mb-0 settings-experimental-hint" id="custom-accent-status"></p>
+        </div>
+        <div class="settings-lang-switch" id="settings-lang-switch" role="group" data-i18n-aria="settings.langGroup" aria-label="Язык интерфейса">
+            <button type="button" class="settings-lang-btn" data-lang="ru" aria-pressed="true">RU</button>
+            <button type="button" class="settings-lang-btn" data-lang="en" aria-pressed="false">EN</button>
+            <button type="button" class="settings-lang-btn" data-lang="es" aria-pressed="false">ES</button>
+        </div>
+    </section>
+
+    <div class="d-flex gap-2 mt-4">
+        <button id="settings-save-btn" class="btn btn-warning" type="button" data-i18n="settings.save">Сохранить</button>
+        <button id="settings-reset-btn" class="btn btn-outline-light" type="button" data-i18n="settings.reset">Сбросить</button>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/settings-page.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Загрузка трека | Aindex Music{% endblock %}
+{% block content %}
+<div class="upload-panel">
+    <div class="mb-3">
+        {% set back_href = url_for('main.index') %}
+        {% include '_app_back_link.html' %}
+    </div>
+    <h2 class="mb-2">Загрузка нового трека</h2>
+    {% if max_upload_mb %}
+    <p class="text-secondary small mb-3" id="upload-max-size-hint" data-max-mb="{{ max_upload_mb }}"></p>
+    {% endif %}
+    <form method="POST" enctype="multipart/form-data" class="mt-3">
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+            <div class="col-md-6">{{ form.title.label(class="form-label") }}{{ form.title(class="form-control") }}</div>
+            <div class="col-md-6">{{ form.artist.label(class="form-label") }}{{ form.artist(class="form-control") }}</div>
+            <div class="col-md-6">{{ form.album.label(class="form-label") }}{{ form.album(class="form-control") }}</div>
+            <div class="col-12">
+                <label class="form-label" for="genre-search">Поиск жанра</label>
+                <input class="form-control" id="genre-search" type="text" placeholder="Например: phonk, techno, indie...">
+                <small class="text-secondary">Умный поиск по жанрам (без учета регистра)</small>
+            </div>
+            <div class="col-md-6">
+                {{ form.genres.label(class="form-label") }}
+                <select class="form-select" id="genre-select" name="{{ form.genres.name }}" size="10" multiple>
+                    {% for category_name, genres in genre_groups %}
+                    <optgroup label="{{ category_name }}">
+                        {% for genre in genres %}
+                        <option value="{{ genre }}" {% if form.genres.data and genre in form.genres.data %}selected{% endif %}>{{ genre }}</option>
+                        {% endfor %}
+                    </optgroup>
+                    {% endfor %}
+                    <option value="other" {% if form.genres.data and "other" in form.genres.data %}selected{% endif %}>Custom / Other</option>
+                </select>
+                <small class="text-secondary">Можно выбрать несколько жанров (Ctrl + клик).</small>
+            </div>
+            <div class="col-md-6" id="custom-genre-wrap" style="display:none;">{{ form.genre_custom.label(class="form-label") }}{{ form.genre_custom(class="form-control", placeholder="Например: Witch House") }}</div>
+            <div class="col-md-6">{{ form.release_year.label(class="form-label") }}{{ form.release_year(class="form-control") }}</div>
+            <div class="col-md-6">{{ form.audio_file.label(class="form-label") }}{{ form.audio_file(class="form-control", accept=".mp3,.wav,.flac,.ogg,.m4a,audio/mpeg,audio/wav,audio/flac,audio/ogg,audio/mp4") }}<small class="text-secondary">Аудио: MP3, WAV, FLAC, OGG, M4A</small></div>
+            <div class="col-md-6">{{ form.cover_file.label(class="form-label") }}{{ form.cover_file(class="form-control", accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif") }}<small class="text-secondary">Обложка: JPG, PNG, WEBP, GIF</small></div>
+        </div>
+        <div class="mt-4">{{ form.submit(class="btn btn-warning") }}</div>
+    </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+    const syncUploadHint = () => {
+        const hint = document.getElementById("upload-max-size-hint");
+        if (!hint || !window.aindexI18n) return;
+        const mb = hint.getAttribute("data-max-mb");
+        hint.textContent = window.aindexI18n.t("upload.maxSizeHint", { mb });
+    };
+    syncUploadHint();
+    window.addEventListener("aindex:language", syncUploadHint);
+
+    const genreSearch = document.getElementById("genre-search");
+    const genreSelect = document.getElementById("genre-select");
+    const customWrap = document.getElementById("custom-genre-wrap");
+    if (!genreSelect || !genreSearch || !customWrap) return;
+
+    const originalHtml = genreSelect.innerHTML;
+    const allOptions = Array.from(genreSelect.options).map((option) => ({
+        value: option.value,
+        label: option.textContent,
+        group: option.parentElement && option.parentElement.tagName === "OPTGROUP" ? option.parentElement.label : "",
+    }));
+
+    const getSelectedValues = () => Array.from(genreSelect.selectedOptions).map((option) => option.value);
+
+    const toggleCustomGenre = () => {
+        const selectedValues = getSelectedValues();
+        customWrap.style.display = selectedValues.includes("other") ? "block" : "none";
+    };
+
+    const renderGenreOptions = (query) => {
+        const normalized = query.trim().toLowerCase();
+        if (!normalized) {
+            const selectedValues = getSelectedValues();
+            genreSelect.innerHTML = originalHtml;
+            Array.from(genreSelect.options).forEach((option) => {
+                option.selected = selectedValues.includes(option.value);
+            });
+            toggleCustomGenre();
+            return;
+        }
+
+        const previousValues = getSelectedValues();
+        const defaultOption = allOptions.find((item) => item.value === "");
+        const filtered = allOptions.filter(
+            (item) => item.value && item.label.toLowerCase().includes(normalized)
+        );
+
+        genreSelect.innerHTML = "";
+        if (defaultOption) {
+            const option = document.createElement("option");
+            option.value = defaultOption.value;
+            option.textContent = defaultOption.label;
+            option.disabled = true;
+            genreSelect.appendChild(option);
+        }
+
+        const grouped = {};
+        filtered.forEach((item) => {
+            const groupName = item.group || "Прочее";
+            if (!grouped[groupName]) grouped[groupName] = [];
+            grouped[groupName].push(item);
+        });
+
+        Object.keys(grouped).forEach((groupName) => {
+            const optGroup = document.createElement("optgroup");
+            optGroup.label = groupName;
+            grouped[groupName].forEach((item) => {
+                const option = document.createElement("option");
+                option.value = item.value;
+                option.textContent = item.label;
+                optGroup.appendChild(option);
+            });
+            genreSelect.appendChild(optGroup);
+        });
+
+        if (!filtered.length) {
+            const option = document.createElement("option");
+            option.value = "";
+            option.textContent = "Ничего не найдено";
+            option.disabled = true;
+            option.selected = true;
+            genreSelect.appendChild(option);
+            toggleCustomGenre();
+            return;
+        }
+
+        Array.from(genreSelect.options).forEach((option) => {
+            option.selected = previousValues.includes(option.value);
+        });
+        if (!getSelectedValues().length && filtered.length) {
+            const firstMatchingOption = Array.from(genreSelect.options).find((option) => option.value === filtered[0].value);
+            if (firstMatchingOption) firstMatchingOption.selected = true;
+        }
+        toggleCustomGenre();
+    };
+
+    genreSearch.addEventListener("input", (event) => {
+        renderGenreOptions(event.target.value || "");
+    });
+
+    genreSelect.addEventListener("change", toggleCustomGenre);
+    toggleCustomGenre();
+    renderGenreOptions("");
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,9 @@
+Flask
+Flask-SQLAlchemy
+Flask-Login
+Flask-Migrate
+Flask-WTF
+WTForms
+email-validator
+python-dotenv
+rapidfuzz>=3.9.0

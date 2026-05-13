@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Админ-панель | Aindex Music{% endblock %}
+{% block content %}
+<div class="mb-3">
+    {% set back_href = url_for('main.index') %}
+    {% include '_app_back_link.html' %}
+</div>
+<section class="mb-4">
+    <h1 class="mb-1">Админ-панель треков</h1>
+    <p class="text-secondary mb-0">Управление каталогом: редактирование метаданных и удаление.</p>
+    <a class="btn btn-warning mt-3" href="{{ url_for('music.upload_track') }}">Загрузить новый MP3</a>
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="profile-card">
+            <h3 class="mb-3">Каталог треков</h3>
+            {% if tracks %}
+                {% for track in tracks %}
+                <div class="track-row mb-2">
+                    <div>
+                        <strong>{{ track.title }}</strong>
+                        <div class="text-secondary">
+                            {{ track.artist }} · {{ track.genre or 'Без жанра' }} · {{ track.release_year or 'Год не указан' }}
+                        </div>
+                        <div class="text-secondary small">
+                            Прослушивания: {{ track.listens }} · Загрузил: {{ track.author.username }}
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-sm btn-outline-warning" href="{{ url_for('music.admin_tracks', edit=track.id) }}">Редактировать</a>
+                        <form method="POST" action="{{ url_for('music.admin_delete_track', track_id=track.id) }}">
+                            <button class="btn btn-sm btn-outline-danger">Удалить</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-secondary">В каталоге пока нет треков.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="profile-card">
+            <h3 class="mb-3">Редактирование</h3>
+            {% if selected_track %}
+            <form method="POST" action="{{ url_for('music.admin_edit_track', track_id=selected_track.id) }}">
+                {{ form.hidden_tag() }}
+                <div class="mb-2">{{ form.title.label(class="form-label") }}{{ form.title(class="form-control") }}</div>
+                <div class="mb-2">{{ form.artist.label(class="form-label") }}{{ form.artist(class="form-control") }}</div>
+                <div class="mb-2">{{ form.album.label(class="form-label") }}{{ form.album(class="form-control") }}</div>
+                <div class="mb-2">{{ form.genre.label(class="form-label") }}{{ form.genre(class="form-control") }}</div>
+                <div class="mb-3">{{ form.release_year.label(class="form-label") }}{{ form.release_year(class="form-control") }}</div>
+                {{ form.submit(class="btn btn-warning w-100") }}
+            </form>
+            {% else %}
+            <p class="text-secondary mb-0">Выбери трек в списке, чтобы отредактировать его данные.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{# Requires: back_href. Optional: back_link_class, back_aria_key (i18n), back_label_key (i18n). #}
+<a
+    href="{{ back_href }}"
+    class="app-back-link{% if back_link_class %} {{ back_link_class }}{% endif %}"
+    data-i18n-aria="{{ back_aria_key or 'settings.backAria' }}"
+>
+    <svg class="app-back-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+    <span data-i18n="{{ back_label_key or 'settings.back' }}">Назад</span>
+</a>

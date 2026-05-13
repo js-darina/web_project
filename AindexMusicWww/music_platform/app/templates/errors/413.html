@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}413 · Aindex Music{% endblock %}
+{% block content %}
+<div class="auth-container">
+    <h2 class="mb-3" data-i18n="errors.413Title">Файл слишком большой</h2>
+    <p class="text-secondary mb-3" data-i18n-html="errors.413Lead">Размер отправленных данных больше, чем разрешает сервер. Это ответ с кодом <strong>413</strong> (payload too large).</p>
+    {% if max_upload_mb %}
+    <p class="mb-3">
+        <span data-i18n="errors.413LimitPrefix">Сейчас лимит одной загрузки (аудио и обложка вместе):</span>
+        <strong>{{ max_upload_mb }} <span data-i18n="errors.413Mb">МБ</span></strong>.
+    </p>
+    {% endif %}
+    <p class="text-secondary small mb-4" data-i18n="errors.413Tip">Попробуйте MP3/OGG вместо большого WAV, сократить длину трека или уменьшить файл обложки.</p>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-warning" href="{{ url_for('music.upload_track') }}" data-i18n="errors.backUpload">К загрузке</a>
+        <a class="btn btn-outline-light" href="{{ url_for('main.index') }}" data-i18n="errors.backHome">На главную</a>
+    </div>
+</div>
+{% endblock %}
